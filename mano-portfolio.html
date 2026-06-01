@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mano — Full Stack Developer</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Grotesk:wght@300;400;500;600;700&family=DM+Sans:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --lemon:#E8FF3B;
+  --lemon-soft:#F5FFB0;
+  --midnight:#05050F;
+  --mid-dark:#0A0A1A;
+  --mid2:#111128;
+  --glass:rgba(232,255,59,0.08);
+  --glass-border:rgba(232,255,59,0.18);
+}
+html{scroll-behavior:smooth}
+body{background:var(--midnight);color:#fff;font-family:'Space Grotesk',sans-serif;overflow-x:hidden;cursor:none}
+
+#cursor{position:fixed;width:10px;height:10px;background:var(--lemon);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:transform 0.1s;mix-blend-mode:difference}
+#cursor-ring{position:fixed;width:36px;height:36px;border:1px solid var(--lemon);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:all 0.18s ease;opacity:0.5}
+
+#particle-canvas{position:fixed;top:0;left:0;width:100%;height:100%;z-index:1;pointer-events:none}
+
+nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;justify-content:space-between;align-items:center;padding:1.8rem 3rem;background:rgba(5,5,15,0.7);backdrop-filter:blur(12px);border-bottom:1px solid rgba(232,255,59,0.05)}
+.nav-logo{font-family:'Bebas Neue',sans-serif;font-size:1.6rem;letter-spacing:3px;color:var(--lemon)}
+.nav-links{display:flex;gap:2.5rem}
+.nav-links a{color:rgba(255,255,255,0.55);text-decoration:none;font-size:0.78rem;letter-spacing:2px;text-transform:uppercase;transition:color 0.3s;font-weight:500}
+.nav-links a:hover{color:var(--lemon)}
+
+#hero{position:relative;min-height:100vh;display:flex;align-items:center;justify-content:center;overflow:hidden;z-index:2}
+.hero-video-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0.18;filter:blur(18px) saturate(0.6);z-index:0}
+.hero-overlay{position:absolute;inset:0;background:linear-gradient(135deg,rgba(5,5,15,0.96) 0%,rgba(5,5,15,0.7) 50%,rgba(5,5,15,0.93) 100%);z-index:1}
+.hero-content{position:relative;z-index:3;display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center;padding:0 4rem;max-width:1400px;width:100%}
+.hero-text{animation:fadeSlideUp 1.2s cubic-bezier(0.16,1,0.3,1) both}
+.hero-tag{font-size:0.72rem;letter-spacing:4px;text-transform:uppercase;color:var(--lemon);margin-bottom:1.5rem;opacity:0.85;font-weight:500;display:flex;align-items:center;gap:0.7rem}
+.hero-tag::before{content:'';width:28px;height:1px;background:var(--lemon);display:inline-block}
+.hero-name{font-family:'Bebas Neue',sans-serif;font-size:clamp(6rem,12vw,10rem);line-height:0.9;letter-spacing:2px;color:#fff;margin-bottom:1.5rem}
+.hero-name span{color:var(--lemon);display:block}
+.hero-role{font-size:1rem;color:rgba(255,255,255,0.5);line-height:1.7;max-width:380px;margin-bottom:2.5rem;font-weight:300;font-style:italic;letter-spacing:0.3px}
+.hero-cta{display:flex;gap:1rem;flex-wrap:wrap}
+.btn-primary{padding:0.85rem 2.2rem;background:var(--lemon);color:var(--midnight);font-weight:700;font-size:0.8rem;letter-spacing:2px;text-transform:uppercase;border:none;cursor:none;transition:all 0.3s;font-family:'Space Grotesk',sans-serif}
+.btn-primary:hover{background:#fff;transform:translateY(-2px)}
+.btn-outline{padding:0.85rem 2.2rem;background:transparent;color:var(--lemon);font-weight:600;font-size:0.8rem;letter-spacing:2px;text-transform:uppercase;border:1px solid var(--glass-border);cursor:none;transition:all 0.3s;font-family:'Space Grotesk',sans-serif}
+.btn-outline:hover{background:var(--glass);border-color:var(--lemon);transform:translateY(-2px)}
+
+.hero-visual{position:relative;animation:fadeSlideRight 1.2s 0.3s cubic-bezier(0.16,1,0.3,1) both}
+.video-frame{position:relative;aspect-ratio:9/12;max-height:70vh;overflow:hidden}
+.video-frame::before{content:'';position:absolute;inset:0;border:1px solid var(--glass-border);z-index:2;pointer-events:none}
+.video-frame::after{content:'';position:absolute;bottom:0;left:0;right:0;height:40%;background:linear-gradient(to top,var(--midnight),transparent);z-index:3}
+.video-frame video{width:100%;height:100%;object-fit:cover;display:block}
+.video-corner{position:absolute;width:18px;height:18px;border-color:var(--lemon);border-style:solid;z-index:4}
+.vc-tl{top:0;left:0;border-width:1px 0 0 1px}
+.vc-tr{top:0;right:0;border-width:1px 1px 0 0}
+.vc-bl{bottom:0;left:0;border-width:0 0 1px 1px}
+.vc-br{bottom:0;right:0;border-width:0 1px 1px 0}
+.video-controls{position:absolute;top:1rem;right:1rem;z-index:5;display:flex;gap:0.5rem}
+.vc-btn{width:36px;height:36px;border:1px solid var(--glass-border);background:rgba(5,5,15,0.7);backdrop-filter:blur(10px);color:#fff;display:flex;align-items:center;justify-content:center;cursor:none;transition:all 0.3s;font-size:14px}
+.vc-btn:hover{border-color:var(--lemon);color:var(--lemon)}
+.status-badge{position:absolute;bottom:1.5rem;left:1.5rem;z-index:5;font-size:0.65rem;letter-spacing:2px;text-transform:uppercase;color:var(--lemon);background:rgba(5,5,15,0.8);backdrop-filter:blur(8px);padding:0.4rem 0.9rem;border:1px solid var(--glass-border);display:flex;align-items:center;gap:0.5rem}
+.status-dot{width:6px;height:6px;background:var(--lemon);border-radius:50%;animation:blink 1.5s infinite}
+
+.scroll-hint{position:absolute;bottom:2.5rem;left:50%;transform:translateX(-50%);z-index:10;display:flex;flex-direction:column;align-items:center;gap:0.5rem;cursor:pointer}
+.scroll-hint span{font-size:0.6rem;letter-spacing:3px;text-transform:uppercase;color:rgba(255,255,255,0.35)}
+.scroll-line{width:1px;height:50px;background:linear-gradient(to bottom,var(--lemon),transparent);animation:scrollPulse 2s ease-in-out infinite}
+
+.stats-bar{position:relative;z-index:2;background:var(--mid-dark);border-top:1px solid rgba(232,255,59,0.08);border-bottom:1px solid rgba(232,255,59,0.08);display:flex;justify-content:center;gap:0}
+.stat-item{flex:1;max-width:220px;padding:2rem 2.5rem;text-align:center;border-right:1px solid rgba(232,255,59,0.08)}
+.stat-item:last-child{border-right:none}
+.stat-num{font-family:'Bebas Neue',sans-serif;font-size:2.8rem;color:var(--lemon);line-height:1}
+.stat-label{font-size:0.65rem;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,0.4);margin-top:0.3rem;font-weight:400}
+
+#about{position:relative;z-index:2;padding:8rem 4rem;max-width:1400px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:6rem;align-items:center}
+.about-label{font-size:0.7rem;letter-spacing:4px;text-transform:uppercase;color:var(--lemon);margin-bottom:1rem;opacity:0.85}
+.about-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(3rem,6vw,5rem);line-height:1;color:#fff;margin-bottom:2rem}
+.about-title em{color:var(--lemon);font-style:normal}
+.about-body{font-size:1rem;color:rgba(255,255,255,0.55);line-height:1.85;font-weight:300;margin-bottom:1rem}
+.skills-grid{display:grid;grid-template-columns:1fr 1fr;gap:0.8rem;margin-top:2rem}
+.skill-pill{padding:0.55rem 1rem;border:1px solid rgba(232,255,59,0.15);font-size:0.75rem;letter-spacing:1px;color:rgba(255,255,255,0.65);transition:all 0.3s;cursor:default}
+.skill-pill:hover{border-color:var(--lemon);color:var(--lemon);background:var(--glass)}
+.about-code-block{background:var(--mid2);border:1px solid rgba(232,255,59,0.1);padding:2rem;font-family:'Space Grotesk',monospace;font-size:0.8rem;line-height:1.9}
+.code-comment{color:rgba(255,255,255,0.25);font-style:italic}
+.code-key{color:var(--lemon)}
+.code-val{color:rgba(255,255,255,0.7)}
+.code-str{color:#88e0b0}
+.code-fn{color:#88b0e0}
+
+#work{position:relative;z-index:2;padding:6rem 4rem;max-width:1400px;margin:0 auto}
+.section-header{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:4rem}
+.section-label{font-size:0.7rem;letter-spacing:4px;text-transform:uppercase;color:var(--lemon);margin-bottom:0.5rem;opacity:0.85}
+.section-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(2.5rem,5vw,4rem);line-height:1;color:#fff}
+.section-count{font-family:'Bebas Neue',sans-serif;font-size:5rem;color:rgba(232,255,59,0.08);line-height:1}
+.projects-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem}
+.project-card{background:var(--mid-dark);border:1px solid rgba(255,255,255,0.06);padding:2.5rem;position:relative;overflow:hidden;transition:all 0.4s;cursor:none}
+.project-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,var(--glass) 0%,transparent 60%);opacity:0;transition:opacity 0.4s}
+.project-card:hover{border-color:rgba(232,255,59,0.25);transform:translateY(-4px)}
+.project-card:hover::before{opacity:1}
+.project-card.featured{grid-column:1 / -1;display:grid;grid-template-columns:1fr 1fr;gap:2rem;align-items:center}
+.project-num{font-family:'Bebas Neue',sans-serif;font-size:4rem;color:rgba(232,255,59,0.06);position:absolute;top:1rem;right:1.5rem;line-height:1}
+.project-tags{display:flex;gap:0.5rem;margin-bottom:1.2rem;flex-wrap:wrap}
+.tag{font-size:0.6rem;letter-spacing:1.5px;text-transform:uppercase;color:rgba(232,255,59,0.7);border:1px solid rgba(232,255,59,0.2);padding:0.2rem 0.6rem}
+.project-title{font-family:'Bebas Neue',sans-serif;font-size:2.2rem;color:#fff;line-height:1;margin-bottom:0.8rem}
+.project-desc{font-size:0.88rem;color:rgba(255,255,255,0.45);line-height:1.7;font-weight:300}
+.project-link{display:inline-flex;align-items:center;gap:0.5rem;margin-top:1.5rem;font-size:0.72rem;letter-spacing:2px;text-transform:uppercase;color:var(--lemon);text-decoration:none;transition:gap 0.3s}
+.project-link:hover{gap:0.9rem}
+.project-link::after{content:'→'}
+.project-mockup{background:var(--mid2);aspect-ratio:16/10;display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,0.05);position:relative;overflow:hidden}
+.mockup-bar{position:absolute;top:0;left:0;right:0;height:28px;background:rgba(255,255,255,0.03);display:flex;align-items:center;padding:0 1rem;gap:6px}
+.mockup-dot{width:8px;height:8px;border-radius:50%}
+.mockup-content{display:flex;flex-direction:column;gap:8px;padding:2rem;width:100%;margin-top:28px}
+.mockup-line{height:6px;background:rgba(255,255,255,0.07);border-radius:3px}
+.mockup-line.accent{background:rgba(232,255,59,0.2)}
+
+#services{position:relative;z-index:2;background:var(--mid-dark);border-top:1px solid rgba(255,255,255,0.04);padding:6rem 4rem}
+.services-inner{max-width:1400px;margin:0 auto}
+.services-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:rgba(255,255,255,0.05);margin-top:4rem}
+.service-item{background:var(--mid-dark);padding:2.5rem 2rem;transition:background 0.3s}
+.service-item:hover{background:var(--mid2)}
+.service-icon{width:40px;height:40px;border:1px solid rgba(232,255,59,0.2);display:flex;align-items:center;justify-content:center;margin-bottom:1.5rem;color:var(--lemon);font-size:1.1rem;font-family:'Bebas Neue',sans-serif;letter-spacing:1px}
+.service-title{font-weight:600;font-size:1rem;margin-bottom:0.8rem;color:#fff}
+.service-desc{font-size:0.82rem;color:rgba(255,255,255,0.4);line-height:1.7;font-weight:300}
+
+#contact{position:relative;z-index:2;padding:8rem 4rem;max-width:1400px;margin:0 auto;text-align:center}
+.contact-eyebrow{font-size:0.7rem;letter-spacing:4px;text-transform:uppercase;color:var(--lemon);margin-bottom:1.5rem;opacity:0.85}
+.contact-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(4rem,9vw,8rem);line-height:0.9;color:#fff;margin-bottom:2.5rem}
+.contact-title em{color:var(--lemon);font-style:normal;display:block}
+.contact-sub{font-size:1rem;color:rgba(255,255,255,0.45);max-width:500px;margin:0 auto 3rem;font-weight:300;font-style:italic}
+.contact-email{font-family:'Bebas Neue',sans-serif;font-size:clamp(1.5rem,3vw,2.5rem);color:var(--lemon);letter-spacing:3px;text-decoration:none;border-bottom:1px solid rgba(232,255,59,0.3);padding-bottom:0.3rem;transition:border-color 0.3s}
+.contact-email:hover{border-color:var(--lemon)}
+.social-row{display:flex;justify-content:center;gap:1.5rem;margin-top:3rem}
+.social-link{width:44px;height:44px;border:1px solid rgba(255,255,255,0.1);display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,0.45);text-decoration:none;font-size:0.7rem;letter-spacing:1px;transition:all 0.3s;font-weight:600}
+.social-link:hover{border-color:var(--lemon);color:var(--lemon)}
+
+footer{position:relative;z-index:2;border-top:1px solid rgba(255,255,255,0.05);padding:2rem 4rem;display:flex;justify-content:space-between;align-items:center}
+.footer-logo{font-family:'Bebas Neue',sans-serif;font-size:1.2rem;letter-spacing:3px;color:var(--lemon)}
+.footer-copy{font-size:0.7rem;color:rgba(255,255,255,0.25);letter-spacing:1px}
+
+@keyframes fadeSlideUp{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeSlideRight{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:translateX(0)}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
+@keyframes scrollPulse{0%{transform:scaleY(1);opacity:1}100%{transform:scaleY(0.3);opacity:0}}
+.reveal{opacity:0;transform:translateY(30px);transition:all 0.9s cubic-bezier(0.16,1,0.3,1)}
+.reveal.visible{opacity:1;transform:translateY(0)}
+
+@media(max-width:900px){
+  .hero-content{grid-template-columns:1fr;padding:0 2rem;padding-top:6rem}
+  .hero-visual{display:none}
+  #about{grid-template-columns:1fr;padding:4rem 2rem}
+  .projects-grid{grid-template-columns:1fr}
+  .project-card.featured{grid-column:auto;grid-template-columns:1fr}
+  .project-mockup{display:none}
+  .services-grid{grid-template-columns:1fr 1fr}
+  #work,#contact,#services{padding:4rem 2rem}
+  nav{padding:1.2rem 2rem}
+  .nav-links{gap:1.5rem}
+  footer{padding:2rem;flex-direction:column;gap:1rem;text-align:center}
+}
+</style>
+</head>
+<body>
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+<canvas id="particle-canvas"></canvas>
+
+<nav>
+  <div class="nav-logo">MANO</div>
+  <div class="nav-links">
+    <a href="#about">About</a>
+    <a href="#work">Work</a>
+    <a href="#services">Services</a>
+    <a href="#contact">Contact</a>
+  </div>
+</nav>
+
+<section id="hero">
+  <!-- REPLACE src="" WITH YOUR VIDEO FILE PATH e.g. src="your-video.mp4" -->
+  <video class="hero-video-bg" autoplay muted loop playsinline id="bgVideo">
+    <source src="your-video.mp4" type="video/mp4">
+  </video>
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <div class="hero-text">
+      <div class="hero-tag">Available for Work · 2025</div>
+      <h1 class="hero-name">MANO<span>DEV</span></h1>
+      <p class="hero-role">Full Stack Developer crafting immersive digital experiences — where code meets cinematic storytelling.</p>
+      <div class="hero-cta">
+        <button class="btn-primary" onclick="document.getElementById('work').scrollIntoView({behavior:'smooth'})">View Work</button>
+        <button class="btn-outline" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">Let's Talk</button>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="video-frame">
+        <div class="video-corner vc-tl"></div>
+        <div class="video-corner vc-tr"></div>
+        <div class="video-corner vc-bl"></div>
+        <div class="video-corner vc-br"></div>
+        <!-- REPLACE src="" WITH YOUR VIDEO FILE PATH -->
+        <video id="mainVideo" autoplay muted loop playsinline>
+          <source src="your-video.mp4" type="video/mp4">
+        </video>
+        <div class="video-controls">
+          <button class="vc-btn" id="playBtn" title="Play/Pause">⏸</button>
+          <button class="vc-btn" id="muteBtn" title="Mute/Unmute">🔇</button>
+        </div>
+        <div class="status-badge"><span class="status-dot"></span>Full Stack Dev</div>
+      </div>
+    </div>
+  </div>
+  <div class="scroll-hint" onclick="document.getElementById('about').scrollIntoView({behavior:'smooth'})">
+    <div class="scroll-line"></div>
+    <span>Scroll</span>
+  </div>
+</section>
+
+<div class="stats-bar">
+  <div class="stat-item"><div class="stat-num">50+</div><div class="stat-label">Projects Shipped</div></div>
+  <div class="stat-item"><div class="stat-num">5+</div><div class="stat-label">Years Experience</div></div>
+  <div class="stat-item"><div class="stat-num">30+</div><div class="stat-label">Happy Clients</div></div>
+  <div class="stat-item"><div class="stat-num">10+</div><div class="stat-label">Tech Stacks</div></div>
+</div>
+
+<section id="about">
+  <div class="reveal">
+    <div class="about-label">// About Me</div>
+    <h2 class="about-title">CRAFTING <em>DIGITAL</em> MAGIC</h2>
+    <p class="about-body">I'm Mano — a Full Stack Developer who transforms complex ideas into elegant, performant web applications. I bridge the gap between stunning design and robust engineering.</p>
+    <p class="about-body">From interactive frontends to scalable backends — every line of code tells a story.</p>
+    <div class="skills-grid">
+      <div class="skill-pill">React / Next.js</div>
+      <div class="skill-pill">Node.js / Express</div>
+      <div class="skill-pill">TypeScript</div>
+      <div class="skill-pill">PostgreSQL</div>
+      <div class="skill-pill">Three.js / GSAP</div>
+      <div class="skill-pill">Docker / AWS</div>
+      <div class="skill-pill">GraphQL</div>
+      <div class="skill-pill">Tailwind CSS</div>
+    </div>
+  </div>
+  <div class="reveal">
+    <div class="about-code-block">
+      <div class="code-comment">// mano.config.js</div><br>
+      <div><span class="code-key">const</span> <span class="code-fn">developer</span> = {</div>
+      <div>&nbsp;&nbsp;<span class="code-key">name</span>: <span class="code-str">"Mano"</span>,</div>
+      <div>&nbsp;&nbsp;<span class="code-key">role</span>: <span class="code-str">"Full Stack Developer"</span>,</div>
+      <div>&nbsp;&nbsp;<span class="code-key">location</span>: <span class="code-str">"India 🇮🇳"</span>,</div>
+      <div>&nbsp;&nbsp;<span class="code-key">passion</span>: [</div>
+      <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-str">"Clean Code"</span>,</div>
+      <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-str">"Cinematic UI"</span>,</div>
+      <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-str">"Performance"</span></div>
+      <div>&nbsp;&nbsp;],</div>
+      <div>&nbsp;&nbsp;<span class="code-key">available</span>: <span class="code-val">true</span>,</div>
+      <div>&nbsp;&nbsp;<span class="code-fn">build</span>: () => <span class="code-str">"✨ magic"</span></div>
+      <div>};</div>
+    </div>
+  </div>
+</section>
+
+<section id="work">
+  <div class="section-header reveal">
+    <div>
+      <div class="section-label">// Selected Work</div>
+      <h2 class="section-title">FEATURED PROJECTS</h2>
+    </div>
+    <div class="section-count">04</div>
+  </div>
+  <div class="projects-grid">
+    <div class="project-card featured reveal">
+      <div>
+        <div class="project-num">01</div>
+        <div class="project-tags"><span class="tag">Next.js</span><span class="tag">Three.js</span><span class="tag">GSAP</span></div>
+        <h3 class="project-title">CINEMATIC PORTFOLIO</h3>
+        <p class="project-desc">An immersive developer portfolio featuring particle systems, video heroes, and premium motion design. Award-worthy frontend engineering.</p>
+        <a class="project-link" href="#">Live Preview</a>
+      </div>
+      <div class="project-mockup">
+        <div class="mockup-bar">
+          <div class="mockup-dot" style="background:#ff5f56"></div>
+          <div class="mockup-dot" style="background:#ffbd2e"></div>
+          <div class="mockup-dot" style="background:#27c93f"></div>
+        </div>
+        <div class="mockup-content">
+          <div class="mockup-line accent" style="width:60%"></div>
+          <div class="mockup-line" style="width:85%"></div>
+          <div class="mockup-line" style="width:40%"></div>
+          <div style="height:16px"></div>
+          <div class="mockup-line accent" style="width:30%;height:10px"></div>
+        </div>
+      </div>
+    </div>
+    <div class="project-card reveal">
+      <div class="project-num">02</div>
+      <div class="project-tags"><span class="tag">React</span><span class="tag">Node.js</span><span class="tag">MongoDB</span></div>
+      <h3 class="project-title">E-COMMERCE PLATFORM</h3>
+      <p class="project-desc">Full stack marketplace with real-time inventory, payment integration, and admin dashboard for 10k+ products.</p>
+      <a class="project-link" href="#">Live Preview</a>
+    </div>
+    <div class="project-card reveal">
+      <div class="project-num">03</div>
+      <div class="project-tags"><span class="tag">TypeScript</span><span class="tag">GraphQL</span><span class="tag">AWS</span></div>
+      <h3 class="project-title">SAAS DASHBOARD</h3>
+      <p class="project-desc">Analytics platform with real-time data visualization, multi-tenant architecture, and scalable microservices.</p>
+      <a class="project-link" href="#">Live Preview</a>
+    </div>
+    <div class="project-card reveal">
+      <div class="project-num">04</div>
+      <div class="project-tags"><span class="tag">Next.js</span><span class="tag">Prisma</span><span class="tag">PostgreSQL</span></div>
+      <h3 class="project-title">BOOKING APP</h3>
+      <p class="project-desc">End-to-end booking system with dynamic scheduling, Stripe payments, and automated email notifications.</p>
+      <a class="project-link" href="#">Live Preview</a>
+    </div>
+  </div>
+</section>
+
+<section id="services">
+  <div class="services-inner">
+    <div class="reveal">
+      <div class="section-label">// What I Do</div>
+      <h2 class="section-title">SERVICES</h2>
+    </div>
+    <div class="services-grid">
+      <div class="service-item reveal"><div class="service-icon">FE</div><div class="service-title">Frontend Development</div><div class="service-desc">Pixel-perfect interfaces with cinematic animations and obsessive attention to interaction design.</div></div>
+      <div class="service-item reveal"><div class="service-icon">BE</div><div class="service-title">Backend Engineering</div><div class="service-desc">Scalable APIs, database architecture, and cloud infrastructure built for performance.</div></div>
+      <div class="service-item reveal"><div class="service-icon">FS</div><div class="service-title">Full Stack Solutions</div><div class="service-desc">End-to-end product development from ideation to deployment.</div></div>
+      <div class="service-item reveal"><div class="service-icon">UI</div><div class="service-title">UI/UX Design</div><div class="service-desc">Design systems and prototypes that balance aesthetic beauty with user psychology.</div></div>
+      <div class="service-item reveal"><div class="service-icon">3D</div><div class="service-title">3D & WebGL</div><div class="service-desc">Three.js experiences and particle systems that break the mold.</div></div>
+      <div class="service-item reveal"><div class="service-icon">AI</div><div class="service-title">AI Integration</div><div class="service-desc">Embedding LLMs and generative AI into web products that feel like magic.</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="contact">
+  <div class="contact-eyebrow reveal">// Let's Build Something</div>
+  <h2 class="contact-title reveal">LET'S<em>CONNECT.</em></h2>
+  <p class="contact-sub reveal">Open to freelance projects, full-time roles, and creative collaborations. Let's make something unforgettable.</p>
+  <!-- REPLACE with your real email -->
+  <a class="contact-email reveal" href="mailto:mano@email.com">mano@email.com</a>
+  <div class="social-row reveal">
+    <a class="social-link" href="https://github.com/" target="_blank">GH</a>
+    <a class="social-link" href="https://linkedin.com/" target="_blank">LI</a>
+    <a class="social-link" href="https://twitter.com/" target="_blank">TW</a>
+    <a class="social-link" href="https://dribbble.com/" target="_blank">DR</a>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-logo">MANO</div>
+  <div class="footer-copy">© 2025 Mano. Crafted with code & passion.</div>
+</footer>
+
+<script>
+const cursor=document.getElementById('cursor'),ring=document.getElementById('cursor-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cursor.style.left=mx+'px';cursor.style.top=my+'px';});
+(function animRing(){rx+=(mx-rx)*0.12;ry+=(my-ry)*0.12;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(animRing);})();
+document.querySelectorAll('a,button,.skill-pill,.project-card,.service-item').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{ring.style.transform='translate(-50%,-50%) scale(1.6)';ring.style.opacity='0.9';});
+  el.addEventListener('mouseleave',()=>{ring.style.transform='translate(-50%,-50%) scale(1)';ring.style.opacity='0.5';});
+});
+
+const canvas=document.getElementById('particle-canvas'),ctx=canvas.getContext('2d');
+let W,H,particles=[],mouseX=0,mouseY=0;
+function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight;}
+resize();window.addEventListener('resize',resize);
+document.addEventListener('mousemove',e=>{mouseX=e.clientX;mouseY=e.clientY;});
+function Particle(){
+  this.x=Math.random()*W;this.y=Math.random()*H;
+  this.ox=this.x;this.oy=this.y;
+  this.r=Math.random()*2+0.5;
+  this.t=Math.random()*Math.PI*2;
+  this.speed=Math.random()*0.008+0.003;
+  const lemon=Math.random()>0.5;
+  this.color=lemon?`rgba(232,255,59,${Math.random()*0.5+0.15})`:`rgba(255,255,200,${Math.random()*0.3+0.08})`;
+}
+for(let i=0;i<90;i++)particles.push(new Particle());
+function drawParticles(){
+  ctx.clearRect(0,0,W,H);
+  const px=(mouseX/W-0.5)*18,py=(mouseY/H-0.5)*18;
+  particles.forEach(p=>{
+    p.t+=p.speed;
+    p.x=p.ox+Math.sin(p.t)*30+px*p.r*0.5;
+    p.y=p.oy+Math.cos(p.t*0.7)*20+py*p.r*0.5;
+    ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    ctx.fillStyle=p.color;ctx.fill();
+    if(p.r>1.2){ctx.beginPath();ctx.arc(p.x,p.y,p.r*2.5,0,Math.PI*2);ctx.fillStyle=p.color.replace(/[\d.]+\)$/,'0.04)');ctx.fill();}
+  });
+  requestAnimationFrame(drawParticles);
+}
+drawParticles();
+
+const reveals=document.querySelectorAll('.reveal');
+const observer=new IntersectionObserver(entries=>{entries.forEach((e,i)=>{if(e.isIntersecting)setTimeout(()=>e.target.classList.add('visible'),i*60);});},{threshold:0.15});
+reveals.forEach(el=>observer.observe(el));
+
+const mainVid=document.getElementById('mainVideo'),bgVid=document.getElementById('bgVideo');
+const playBtn=document.getElementById('playBtn'),muteBtn=document.getElementById('muteBtn');
+let muted=true;
+playBtn.addEventListener('click',()=>{if(mainVid.paused){mainVid.play();bgVid.play();playBtn.textContent='⏸';}else{mainVid.pause();bgVid.pause();playBtn.textContent='▶';}});
+muteBtn.addEventListener('click',()=>{muted=!muted;mainVid.muted=muted;muteBtn.textContent=muted?'🔇':'🔊';});
+
+window.addEventListener('scroll',()=>{
+  const sections=['hero','about','work','services','contact'];
+  let active='';
+  sections.forEach(id=>{const el=document.getElementById(id);if(el&&window.scrollY>=el.offsetTop-200)active=id;});
+  document.querySelectorAll('.nav-links a').forEach(a=>{a.style.color=a.getAttribute('href')==='#'+active?'var(--lemon)':'';});
+});
+</script>
+</body>
+</html>
